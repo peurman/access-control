@@ -1,3 +1,4 @@
+using AccessControl.Api.Infrastructure.Data.Seeding;
 using AccessControl.Api.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -8,7 +9,10 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' was not found.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
+    options.UseNpgsql(connectionString)
+        .UseSnakeCaseNamingConvention()
+        .UseSeeding((context, _) => DataSeeder.Seed(context))
+        .UseAsyncSeeding((context, _, cancellationToken) => DataSeeder.SeedAsync(context, cancellationToken)));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>();
